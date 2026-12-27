@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEB KZ ACADEMY — 7 күнде сайт жаса</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8fc;color:#17233f;font:15px/1.7 system-ui,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+.hero{background:linear-gradient(115deg,#1e3eaa,#5368ef,#865be8);color:#fff;border-radius:22px;padding:28px}
+.hero h1{margin:0 0 8px;line-height:1.2}
+.bar{height:9px;background:#ffffff40;border-radius:9px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:#fff}
+.card{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e3e8f3;border-radius:15px;padding:16px;margin-top:12px;font:inherit;color:inherit}
+button.card,.btn{cursor:pointer}
+button.card:hover{border-color:#4169f5}
+.btn{border:0;border-radius:11px;padding:11px 16px;background:#4169f5;color:#fff;font:inherit;font-weight:700;margin:12px 8px 0 0}
+pre{background:#101a31;color:#dce7ff;padding:15px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+label{display:block;margin:6px 0}
+a{color:#4169f5;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<div class="hero">
+  <h1>WEB KZ ACADEMY</h1>
+  <p>Нөлден бастап 7 күнде өз сайтыңды жаса.</p>
+  <div class="bar"><span id="bar"></span></div>
+  <small id="stat"></small>
+</div>
+<div id="app"></div>
+</main>
+<script>
+// [атауы, түсіндірме, код, тапсырма, тест: [сұрақ, дұрыс, қате, қате]]
+const L=[
+["Жасанды интеллектпен танысу","AI мәтін мен код жазуға көмектеседі. Нақты тапсырма бер және жауабын тексер.","«Кофеханаға арналған адаптивті сайт жаса.\nБөлімдері: мәзір, байланыс.»","Өз сайтыңа арналған промпт жаз.",["Промпт деген не?","AI-ға берілетін тапсырма","Сайттың домені","Компьютер атауы"]],
+["HTML негіздері","HTML беттің құрылымын жасайды: h1 — тақырып, p — абзац, a — сілтеме.","<h1>Сәлем, әлем!</h1>\n<p>Менің алғашқы бетім.</p>","index.html жасап, атыңды h1 ішіне жаз.",["Ең үлкен тақырып тегі?","h1","h6","p"]],
+["CSS дизайн","CSS түсті, қаріпті және орналасуды басқарады.",".card{\n  padding:24px;\n  border-radius:18px;\n}","Бетіңе фон түсі мен карточка қос.",["Мәтін түсін өзгертетін қасиет?","color","padding","href"]],
+["JavaScript негіздері","JavaScript сайтты интерактивті етеді: батырма, мәзір, тест.","button.addEventListener(\"click\", () => {\n  alert(\"Сәлем!\");\n});","Басқанда мәтін өзгеретін батырма жаса.",["Басуды тыңдайтын әдіс?","addEventListener","addStyle","textColor"]],
+["AI көмегімен толық сайт","Тапсырманы кезеңмен бер: сайт картасы, дизайн, функциялар, тексеру.","index.html\nstyle.css\napp.js","Бизнес сайтына техникалық тапсырма жаз.",["Алдымен не дайындаған дұрыс?","Техникалық тапсырма","Тек логотип","Тек түс"]],
+["Сайтты жариялау","GitHub кодты сақтайды, Netlify сайтты интернетке шығарады. Домен — сайттың атауы.","my-website/\n  index.html","Жобаны Netlify-ге жүктеп көр.",["Хостинг деген не?","Сайт файлдары тұратын орын","Доменнің түсі","Сурет форматы"]],
+["Қорытынды жоба","Үйренгеніңді біріктіріп, өз сайтыңды жаса және телефонда тексер.","[ ] Басты бет\n[ ] Байланыс\n[ ] Мәзір\n[ ] Интерактив","Сайтыңды жасап, сілтемесін жаз.",["Жариялар алдында не тексеріледі?","Сілтемелер мен мобильді көрініс","Тек фон","Тек файл аты"]]
+];
+
+// [түсіндірме, жаңа сөздер, код мысалы, қадамдар...]
+const E=[
+["🤖 AI — ақылды көмекші.<br>Сен жазасың. Ол жауап береді.<br>Сенің жазғаның <b>промпт</b> деп аталады.<br>AI кейде қателеседі. Сондықтан тексер.","<b>Промпт</b> = AI-ға айтқан өтінішің.<br><b>Код</b> = компьютерге жазылған бұйрық.","Кофеханаға арналған сайт жаса.\nБөлімдері: мәзір, мекенжай, байланыс.\nТүсі: қоңыр және ақ.\nТелефонда ыңғайлы болсын.","ChatGPT сайтын аш.","Төмендегі мысалды көшір.","AI-ға қой да, жібер.","Жауабын оқы.","Ұнамаса, жаз: «Түсін көк қыл».","Төмендегі тестті орында."],
+["🏠 Сайт үй сияқты.<br><b>HTML</b> — үйдің қабырғасы.<br><b>Тег</b> — &lt; &gt; ішіндегі сөз. Ол «бұл не?» дегенді айтады.","<b>h1</b> = үлкен тақырып.<br><b>p</b> = кәдімгі мәтін.<br><b>a</b> = сілтеме (басса, басқа бетке өтеді).<br><b>img</b> = сурет.<br><b>body</b> = экранда көрінетін жер.","<!DOCTYPE html>\n<html lang=\"kk\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Менің бетім</title>\n</head>\n<body>\n  <h1>Сәлем, әлем!</h1>\n  <p>Менің алғашқы бетім.</p>\n  <a href=\"https://google.com\">Google</a>\n</body>\n</html>","«Блокнот» аш.","Төмендегі кодты көшіріп қой.","«Файл», сосын «Сохранить как» бас.","Атын index.html қыл. Түрін «Все файлы» таңда.","Файлды екі рет бас. Бетің ашылады!"],
+["🎨 <b>CSS</b> — үйдің бояуы.<br>Ол сайтты әдемі қылады: түс береді, орнын реттейді.","<b>color</b> = әріптің түсі.<br><b>background</b> = артқы фон.<br><b>padding</b> = ішіндегі бос орын.<br><b>border-radius</b> = бұрышты домалақтау.<br><b>display:flex</b> = қатар қою.<br><b>@media</b> = телефонға ыңғайлау.","<style>\n  body { background: #eef2ff; color: #222; }\n  .card {\n    background: white;\n    padding: 24px;\n    border-radius: 18px;\n  }\n</style>\n\n<div class=\"card\">Менің карточкам</div>","index.html-ді Блокнотпен аш.","Төмендегі &lt;style&gt; бөлігін &lt;head&gt; ішіне қой.","&lt;div&gt; жолын &lt;body&gt; ішіне қой.","Ctrl+S бас (сақтау).","Браузерде F5 бас (жаңарту)."],
+["⚡ <b>JavaScript</b> — үйдің электр жарығы сияқты.<br>Батырманы бассаң, бірдеңе болады.","<b>const</b> = өзгермейтін атау.<br><b>addEventListener</b> = «басылғанын күт».<br><b>textContent</b> = жазуды ауыстыру.<br><b>alert()</b> = хабарлама терезесі.","<button id=\"b\">Мені бас</button>\n<p id=\"t\">Әзірге тыныш.</p>\n\n<script>\n  const button = document.getElementById(\"b\");\n  button.addEventListener(\"click\", () => {\n    document.getElementById(\"t\").textContent = \"Сәлем!\";\n  });\n<\/script>","index.html-ді Блокнотпен аш.","Төмендегі кодты көшір.","Оны &lt;/body&gt; деген жолдың үстіне қой.","Ctrl+S, сосын F5 бас.","«Мені бас» батырмасын бас. «Сәлем!» шығады."],
+["🧩 Үлкен сайтты бөліп жаса.<br>AI-дан бәрін бірден сұрама. Бір-бірлеп сұра.<br>Алдымен <b>техникалық тапсырма</b> жаз. Ол — «не жасаймыз?» деген жоспар.","<b>index.html</b> = басты бет.<br><b>style.css</b> = әдемілік.<br><b>app.js</b> = қозғалыс.<br><b>Responsive</b> = телефонға да, компьютерге де сыяды.","my-site/\n  index.html\n  style.css\n  app.js\n\n<link rel=\"stylesheet\" href=\"style.css\">\n<script src=\"app.js\"><\/script>","Қағазға жаз: сайт кімге керек?","AI-дан жоспар сұра.","index.html сұра.","Сосын style.css сұра.","Соңынан app.js сұра.","Үшеуін бір папкаға сал да, тексер."],
+["🌍 Сайтың әзірге тек сенде тұр.<br>Басқалар көруі үшін интернетке қою керек.","<b>Хостинг</b> = сайт тұратын «пәтер».<br><b>Домен</b> = сайттың «мекенжайы».<br><b>.kz</b> = Қазақстанның домені.<br><b>DNS</b> = мекенжайды тауып беретін анықтама.<br><b>GitHub</b> = кодты сақтайды.<br><b>Netlify</b> = сайтты интернетке шығарады.","my-site/\n  index.html\n  style.css\n  app.js","github.com сайтына кір.","New repository бас. Public таңда.","«uploading an existing file» бас.","Файлдарыңды сал да, Commit changes бас.","Settings, сосын Pages аш.","Branch: main таңда да, Save бас.","Біраз күт. Сілтеме шығады!"],
+["🏆 Соңғы сабақ! Өз сайтыңды жасайсың.<br>HTML = қабырға. CSS = бояу. JavaScript = жарық.","<b>Навигация</b> = мәзір.<br><b>Портфолио</b> = жұмыстарыңды көрсететін бет.<br><b>alt</b> = суретте не бар екенін айтатын жазу.","[ ] Басты бет\n[ ] Мәзір\n[ ] Байланыс\n[ ] Батырма жұмыс істейді\n[ ] Телефонда дұрыс көрінеді","Төмендегі «Жоба бетін ашу» батырмасын бас.","AI көмегімен index.html жаса.","GitHub-қа қой.","Шыққан сілтемені сақта."]
+];
+E.forEach(([d,w,c,...st],i)=>{L[i][1]=d+"<br><br><b>Жаңа сөздер:</b><br>"+w+"<br><br><b>Қадамдар:</b><br>"+st.map((x,n)=>(n+1)+". "+x).join("<br>");L[i][2]=c});
+
+// қосымша жалпақ түсіндірме
+const X=[
+["Дүкенші баланы елестет. «Бірдеңе әкел» десең, не әкелерін білмейді. «Бір ақ нан әкел» десең, дәл соны әкеледі.<br>AI да сондай. Анық айтсаң, анық жасайды.",
+["1-жол: не керек — кофеханаға сайт.","2-жол: ішінде не болады — мәзір, мекенжай, байланыс.","3-жол: қандай түсті болады.","4-жол: телефоннан да әдемі көрінсін."],
+"Жауап ұнамаса, ренжіме. Тағы жаз: «Қысқарт», «Қазақша жаз», «Қарапайым қылып түсіндір»."],
+["Қорапты елестет. Қорапты ашасың, зат саласың, жабасың.<br>&lt;h1&gt; — қорапты ашу. &lt;/h1&gt; — жабу. Ортасындағы сөз экранға шығады.",
+["&lt;!DOCTYPE html&gt; — «бұл веб-бет» деген белгі.","&lt;head&gt; — беттің құпия бөлмесі, экранда көрінбейді.","&lt;meta charset&gt; — қазақша әріптер бұзылмасын деген.","&lt;title&gt; — браузердің жоғарғы жағындағы атау.","&lt;body&gt; — адам көретін бөлме.","&lt;a href&gt; — басса, басқа сайтқа апаратын есік."],
+"Код жазу болып көрініп тұрса, файл аты index.html.txt болып кеткен. «Сақтау» кезінде «Все файлы» таңда."],
+["Қуыршақты киіндіру сияқты. HTML — қуыршақтың өзі. CSS — оның киімі.",
+["body { } — бүкіл бетті киіндір.","background — артын боя.","color — әріпті боя.",".card { } — тек «card» деген атты қорапты безе.","padding: 24px — ішінен бос орын қалдыр. px — кішкентай нүкте өлшемі.","border-radius: 18px — бұрышын жұмырла."],
+"Түс шықпаса: нүктелі үтір ; мен жақша { } орнында ма, тексер."],
+["Есік қоңырауы сияқты. Түймені басасың — дыбыс шығады.<br>Мұнда да: батырманы басасың — жазу өзгереді.",
+["&lt;button&gt; — батырма. id=\"b\" — оның аты.","&lt;p id=\"t\"&gt; — өзгеретін жазу. Аты t.","getElementById(\"b\") — «b деген затты тауып бер».","addEventListener(\"click\") — «басқанын күтіп тұр».","textContent = \"Сәлем!\" — жазуды «Сәлем!» қыл."],
+"Батырма үндемесе: id аттары бірдей ме? Үлкен-кіші әріп те маңызды."],
+["Үй салғанда алдымен сызбасын сызады. Сосын қабырға, сосын бояу.<br>Сайт та солай: жоспар → HTML → CSS → JavaScript.",
+["my-site/ — сайт тұратын папка.","index.html — қабырға.","style.css — бояу.","app.js — жарық.","link rel=\"stylesheet\" — «бояуды осы файлдан ал».","script src — «қозғалысты осы файлдан ал»."],
+"Дизайн көрінбесе: үш файл бір папкада ма, аттары дәл солай ма, тексер."],
+["Үйде сурет салдың. Оны тек үйдегілер көреді. Көрмеге іліп қойсаң, бәрі көреді.<br>Интернетке қою — көрмеге ілу.",
+["my-site/ — жүктейтін заттарың тұрған папка.","index.html — сайт осы файлдан басталады.","Қалған екеуі — оның бояуы мен жарығы."],
+"404 деп шықса: біраз күт. Сосын файл аты дәл index.html ма, тексер."],
+["Пицца жинау сияқты: қамыр (HTML), тұздық пен ірімшік (CSS), пештің оты (JavaScript). Үшеуі қосылса, дайын.",
+["[ ] — бос құсбелгі. Әрқайсысын тексер.","Басты бет ашыла ма?","Мәзірдегі сөздерді бассаң, жұмыс істей ме?","Байланыс нөмірі дұрыс па?","Телефонмен ашып көр: жазу сыя ма?"],
+"Бірдеңе бұзылса, бәрін өшірме. Соңғы өзгерісті кері қайтар (Ctrl+Z)."]
+];
+X.forEach(([ex,lines,err],i)=>{L[i][1]+="<br><br><b>🍎 Өмірден мысал:</b><br>"+ex+"<br><br><b>🔍 Төмендегі мысалды бөліп түсіндіру:</b><br>• "+lines.join("<br>• ")+"<br><br><b>🆘 Істемей қалса:</b><br>"+err});
+
+let s={done:[],notes:{}};
+let cloudSync=()=>{};
+const app=document.getElementById("app");
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function save(){
+  cloudSync();
+  document.getElementById("bar").style.width=s.done.length/7*100+"%";
+  document.getElementById("stat").textContent=s.done.length+"/7 сабақ аяқталды";
+}
+
+function home(){
+  app.innerHTML=L.map((l,i)=>`<button class="card" onclick="openLesson(${i})"><b>${i+1}-күн. ${l[0]}</b> ${s.done.includes(i)?"✅":"›"}</button>`).join("");
+  scrollTo(0,0);
+}
+
+function openLesson(i){
+  const [name,text,code,task,q]=L[i];
+  const answers=q.slice(1).map((a,k)=>({a,ok:k===0}));
+  // дұрыс жауап әр күні әр орында тұрады
+  answers.push(...answers.splice(0,i%3));
+  app.innerHTML=`<button class="btn" onclick="home()">← Сабақтар</button>
+  <div class="card">
+    <h2>${i+1}-күн. ${name}</h2>
+    <p>${text}</p>
+    <pre>${esc(code)}</pre>
+    <h3>Тест: ${q[0]}</h3>
+    ${answers.map(x=>`<label><input type="radio" name="q" value="${x.ok?1:0}"> ${esc(x.a)}</label>`).join("")}
+    <button class="btn" onclick="check(${i})">Тексеру және аяқтау</button>
+    <p id="res"></p>
+  </div>`;
+  scrollTo(0,0);
+}
+
+function check(i){
+  const a=document.querySelector("input[name=q]:checked");
+  const ok=a && a.value==="1";
+  if(ok && !s.done.includes(i)){s.done.push(i);save()}
+  document.getElementById("res").textContent=ok?"Жарайсың, молодец! Сабақ аяқталды ✅":"Қайта байқап көр.";
+}
+
+save();
+home();
+</script>
+<style>
+body{background:#f3f1ff}.hero{background:linear-gradient(125deg,#312e81,#7c3aed,#06b6d4)}
+nav{flex-wrap:wrap;display:flex;gap:8px;margin-top:12px}nav .btn{flex:1;margin:0;padding:10px 4px;background:#7c3aed}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:12px}
+.f{width:100%;padding:11px;margin-top:8px;border:1px solid #ddd;border-radius:10px;font:inherit}
+</style>
+<script>
+document.head.insertAdjacentHTML("beforeend",`<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">`);
+document.querySelector(".hero h1").textContent="🚀 WEB KZ ACADEMY";
+document.querySelector(".hero").insertAdjacentHTML("afterend",`<nav><button class="btn" onclick="start()">🏠 Басты бет</button><button class="btn" onclick="home()">📚 Сабақтар</button><button class="btn" onclick="projectPage()">🚀 Жоба</button><button class="btn" onclick="cabinet()">👤 Кабинет</button></nav>`);
+s.me={};
+function keep(){cloudSync()}
+const card=(h)=>`<div class="card">${h}</div>`;
+function start(){
+  app.innerHTML=card(`<h2>Өз сайтыңды бүгіннен баста!</h2><p>Түсіндірме, тест және соңында өз жобаң.</p><button class="btn" onclick="home()">Оқуды бастау →</button>`)
+  +card(`<h3>ℹ️ Бұл қандай сайт?</h3><p><b>WEB KZ ACADEMY</b> — қазақ тіліндегі онлайн оқу сайты. Нөлден бастаушыларға арналған.</p><p><b>Мақсаты:</b> AI, HTML, CSS және JavaScript негіздерін қарапайым тілмен үйретіп, 7 күнде алғашқы сайтыңды өзің жасауға көмектесу.</p><p><a href="#" onclick="home();return false">📅 7 күндік бағдарламаны ашу</a></p>`)
+  +card(`<h3>🏆 Бағдарламада не бар</h3><p>📘 7 сабақ<br>✅ 7 тест<br>💻 1 жеке жоба</p>`);
+  scrollTo(0,0);
+}
+function cabinet(){
+  const got=A.filter(a=>a[2]());
+  app.innerHTML=card(`<h2>👤 Жеке кабинет</h2><p>Логин: <b>${esc(s.login||"")}</b></p><input id="nm" class="f" placeholder="Атың" maxlength="60">
+  <p>Аяқталған сабақ: <b>${s.done.length}/7</b></p><p>Сілтемесі: <b style="overflow-wrap:anywhere">${s.me.link?esc(s.me.link):"әлі жоқ"}</b></p>`)
+  +card(`<h3>🏅 Жетістіктер</h3>`+(got.length?got.map(a=>`<p>${a[1]}</p>`).join(""):"<p>Әзірге жетістік жоқ. Бірінші сабақты аяқта.</p>"));
+  const n=document.getElementById("nm");n.value=s.me.name||"";n.oninput=()=>{s.me.name=n.value;keep()};
+  scrollTo(0,0);
+}
+const A=[["first","Алғашқы сабақ аяқталды",()=>s.done.length>=1],["half","4 сабақ аяқталды",()=>s.done.length>=4],["course","🎉 7 күндік курс бітті",()=>s.done.length>=7]];
+const oldOpen=openLesson;
+openLesson=function(i){
+  oldOpen(i);
+  if(i===6)app.insertAdjacentHTML("beforeend",card(`<h3>💻 Қорытынды жоба</h3><p>Өз сайтыңды жасап, сілтемесін тапсыр.</p><button class="btn" onclick="projectPage()">🚀 Жоба бетін ашу</button>`));
+};
+const ext=(u,t)=>`<a class="btn" style="display:inline-block;text-decoration:none" href="${u}" target="_blank" rel="noopener">${t}</a>`;
+function projectPage(){
+  photos=[];
+  app.innerHTML=card(`<h2>🚀 Менің жобам</h2><p>AI көмегімен сайт жаса, GitHub-қа қой, сілтемесін сақта.</p>`)
+  +card(`<h3>🔗 Сайтыңның сілтемесін осында жаз</h3><input id="pl" class="f" type="url" maxlength="300" placeholder="https://логин.github.io/менің-сайтым/"><button class="btn" onclick="saveLink()">Сілтемені сақтау</button><p id="lm" role="status"></p><p><a id="la" target="_blank" rel="noopener"></a></p>`)
+  +card(`<h3>🤖 AI көмекшілер</h3><p>Көмек керек болса, біреуін ашып: «Маған қарапайым сайттың кодын жазып бер» деп жаз.</p>`+ext("https://chatgpt.com","ChatGPT")+ext("https://claude.ai","Claude")+ext("https://gemini.google.com","Gemini"))
+  +card(`<h3>🐙 GitHub-қа қою</h3><p>1. «Жаңа репозиторий» бас, Public таңда.<br>2. Сайтыңның файлы index.html деп аталсын.<br>3. «uploading an existing file» бас, файлды сал, Commit changes бас.<br>4. Settings → Pages → Branch: main → Save.<br>5. 1–3 минуттан соң сілтеме шығады.</p>`+ext("https://github.com/signup","GitHub-қа тіркелу")+ext("https://github.com/new","Жаңа репозиторий"));
+  pl.value=s.me.link||"";showLink();
+  scrollTo(0,0);
+}
+function showLink(){const u=s.me.link||"";la.textContent=u?"Сайтымды ашу: "+u:"";if(u)la.href=u;else la.removeAttribute("href")}
+function saveLink(){
+  const u=pl.value.trim();
+  if(u&&!/^https:\/\/[^\s"<>]+\.[^\s"<>]+$/.test(u)){lm.textContent="Сілтеме https:// деп басталуы керек.";return}
+  s.me.link=u;keep();showLink();lm.textContent=u?"Сілтеме қабылданды.":"Сілтеме өшірілді.";
+}
+function build(save_){
+  s.me.title=pt.value.trim()||"Менің сайтым";s.me.about=pa.value;s.me.color=pc.value;keep();
+  const page=`<!DOCTYPE html><html lang="kk"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(s.me.title)}</title><body style="margin:0;font-family:system-ui;text-align:center"><header style="background:${s.me.color};color:#fff;padding:50px 16px"><h1>${esc(s.me.title)}</h1></header><p style="padding:20px">${esc(s.me.about)}</p></body></html>`;
+  pv.srcdoc=page;
+  if(save_){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([page],{type:"text/html"}));a.download="my-site.html";a.click()}
+}
+start();
+</script>
+<style>
+.card{box-shadow:0 10px 30px #4c1d9518;animation:up .4s}@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.btn{background:linear-gradient(90deg,#4f46e5,#9333ea)}
+</style>
+<script>
+// сұрақ|дұрыс|қате|қате
+const Q=[
+`AI деген не?|Ақпаратпен жұмыс істейтін технология|Интернет кабелі|Компьютер ойыны
+ChatGPT не істей алады?|Мәтін мен код жаза алады|Доменді өзі сатып алады|Компьютерді жөндейді
+Промпт деген не?|AI-ға берілетін тапсырма|Сайттың домені|Файл атауы
+Жақсы промптта не болады?|Мақсат пен нақты талаптар|Тек «жаса» сөзі|Тек эмодзи
+AI жазған кодты не істеу керек?|Браузерде тексеру|Тексермей жариялау|Бірден өшіру
+AI қате жіберсе не істейсің?|Қатені көрсетіп, түзетуді сұраймын|Бәрін сол күйі қалдырамын|Компьютерді өшіремін
+HTML не үшін керек?|Бет құрылымы үшін|Домен алу үшін|Видео монтаж үшін
+CSS не үшін керек?|Дизайн үшін|Пошта ашу үшін|Сервер алу үшін
+JavaScript не береді?|Интерактив|Домен атауы|Интернет жылдамдығы
+AI-дан сайт сұрағанда не айтасың?|Беттері мен функцияларын|Ештеңе айтпаймын|Тек түсін`,
+`HTML дегеніміз не?|Белгілеу тілі|Браузер|Хостинг
+Ең үлкен тақырып?|h1|h6|p
+Абзац тегі?|p|br|img
+Сілтеме тегі?|a|link-text|href
+Көрінетін мазмұн қайда жазылады?|body|head|meta
+Сурет тегі?|img|pic|photo
+Тег қандай жақшаға жазылады?|< >|( )|{ }
+HTML файлдың соңы?|.html|.jpg|.mp3
+Жабатын тегте не болады?|/ белгісі|# белгісі|@ белгісі
+Бет атауы жазылатын тег?|title|color|alert`,
+`CSS не істейді?|Бетті безендіреді|Дерек сақтайды|Домен тіркейді
+Мәтін түсі?|color|font|src
+Ішкі бос орын?|padding|margin|width
+Flexbox қалай қосылады?|display:flex|position:flex|flex:on
+Телефонға бейімдеу?|@media|@phone|@screen-size
+Бұрышты домалақтау?|border-radius|corner|round
+Артқы фон қасиеті?|background|href|alt
+px деген не?|Өлшем бірлігі|Түс атауы|Файл түрі
+CSS қай тегтің ішіне жазылады?|style|title|a
+Нүктемен басталатын .card нені безендіреді?|class="card" блогын|Барлық суретті|Файл атын`,
+`Тұрақты айнымалы?|const|style|href
+Функция кілтсөзі?|function|button|class
+Басуды тыңдау?|addEventListener|addStyle|onColor
+Мәтінді өзгерту қасиеті?|textContent|fontSize|href
+Хабарлама терезесі?|alert()|print-text()|msg()
+JavaScript қай тегпен қосылады?|script|style|js
+JavaScript сайтқа не үшін керек?|Қозғалыс пен әрекет үшін|Домен сатып алу үшін|Түс атауы үшін
+Элементті id арқылы табатын әдіс?|getElementById|findColor|openFile
+click нені білдіреді?|Басу|Өшіру|Жүктеу
+JS файлдың соңы?|.js|.css|.html`,
+`Алдымен не керек?|Техникалық тапсырма|Тек логотип|Тек домен
+Көп бетті сайтқа не қажет?|Ортақ мәзір|Кездейсоқ стиль|Бір ғана сурет
+Responsive деген не?|Экранға бейімделу|Домен түрі|Құпиясөз
+Стиль файлы?|style.css|index.html|app.js
+Скрипт файлы?|app.js|style.css|photo.png
+Басты бет файлы?|index.html|main.doc|home.txt
+Техникалық тапсырма деген не?|Не жасайтынымыздың жоспары|Сайттың домені|Сурет түрі
+AI-дан сайтты қалай сұраған дұрыс?|Кезең-кезеңімен|Бәрін бір сөзбен|Тек эмодзимен
+Кодты алған соң не істейсің?|Браузерде тексеремін|Тексермеймін|Бірден өшіремін
+CSS-ті HTML-ге қосатын тег?|link|img|h1`,
+`Домен деген не?|Сайттың атауы|Сайт коды|HTML тегі
+Хостинг деген не?|Файлдар тұратын орын|Доменнің түсі|Сурет форматы
+.kz не?|Қазақстанның домен аймағы|Бағдарлама тілі|Сурет форматы
+DNS не істейді?|Доменді серверге бағыттайды|Түс таңдайды|Код жазады
+GitHub не үшін?|Кодты сақтау|Видео көру|Сурет салу
+Netlify не істейді?|Сайтты жариялайды|Компьютер жөндейді|Домен аймағын ойлап табады
+Сайттың басты файлы қалай аталады?|index.html|my.txt|photo.png
+GitHub-та файл сақтайтын орын?|Repository|Браузер|Домен
+GitHub Pages не істейді?|Сайтты интернетке шығарады|Сурет салады|Вирус өшіреді
+Өзгерісті GitHub-та сақтайтын батырма?|Commit changes|Ctrl+Z|Refresh`,
+`Жобада не болуы керек?|Навигация мен интерактив|Тек бос бет|Тек скриншот
+Жариялар алдында не тексересің?|Сілтемелер мен мобильді көрініс|Тек фон|Тек файл атауы
+Портфолио не үшін?|Жұмыстарды көрсету|Кодты жасыру|Доменді өшіру
+Жариялаған соң не істейсің?|Сілтемені ашып тексеремін|Жобаны жоямын|Ештеңе істемеймін
+Жобаны қорғағанда не айтасың?|Мақсаты мен функцияларын|Тек түсін|Тек көлемін
+Суретке не жазған дұрыс?|alt сипаттамасы|құпиясөз|DNS
+Мәзір не үшін керек?|Бөлімдерге өту үшін|Сайтты өшіру үшін|Түс сақтау үшін
+Сайтты қай құрылғыда тексерген дұрыс?|Телефон мен компьютерде|Тек теледидарда|Ешқайсысында
+Қате шықса не істейсің?|Соңғы өзгерісті тексеремін|Жобаны өшіремін|Компьютерді лақтырамын
+CSS жобада не істейді?|Безендіреді|Домен береді|Файлды өшіреді`
+].map(d=>d.split("\n").map(r=>r.split("|")));
+let quiz=[];
+const open2=openLesson;
+openLesson=function(i){
+  open2(i);
+  const h=[...app.querySelectorAll("h3")].find(x=>x.textContent.startsWith("Тест:"));
+  app.querySelectorAll("input[name=q]").forEach(x=>x.parentNode.remove());
+  quiz=Q[i].map(([q,...a])=>({q,a:a.map((t,k)=>({t,ok:k===0})).sort(()=>Math.random()-.5)}));
+  h.outerHTML=`<h3>Тест: ${quiz.length} сұрақ (өту үшін 70%)</h3>`+quiz.map((x,n)=>`<p><b>${n+1}. ${esc(x.q)}</b></p>`+x.a.map(o=>`<label><input type="radio" name="q${n}" value="${o.ok?1:0}"> ${esc(o.t)}</label>`).join("")).join("");
+};
+check=function(i){
+  const r=quiz.filter((x,n)=>document.querySelector(`input[name=q${n}]:checked`)?.value==="1").length;
+  const ok=r>=Math.ceil(quiz.length*.7);
+  document.querySelectorAll(".ans").forEach(e=>e.remove());
+  quiz.forEach((x,n)=>{
+    const picked=document.querySelector(`input[name=q${n}]:checked`);
+    const last=[...document.querySelectorAll(`input[name=q${n}]`)].pop().parentNode;
+    last.insertAdjacentHTML("afterend",`<p class="ans">${picked?.value==="1"?"✅ Дұрыс":"❌ Қате. Дұрыс жауабы: <b>"+esc(x.a.find(o=>o.ok).t)+"</b>"}</p>`);
+  });
+  if(ok&&!s.done.includes(i)){s.done.push(i);save()}
+  document.getElementById("res").textContent=`${r}/${quiz.length}. `+(ok?"Жарайсың, молодец! ✅":"Қайталап, тағы байқап көр.");
+};
+let photos=[];
+function pick(files){
+  photos=[];
+  [...files].forEach(f=>{const r=new FileReader();r.onload=()=>photos.push(r.result);r.readAsDataURL(f)});
+}
+build=function(dl){
+  s.me.title=pt.value.trim()||"Менің сайтым";s.me.about=pa.value;s.me.color=pc.value;keep();
+  const page=`<!DOCTYPE html><html lang="kk"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(s.me.title)}</title><body style="margin:0;font-family:system-ui;text-align:center"><header style="background:${s.me.color};color:#fff;padding:50px 16px"><h1>${esc(s.me.title)}</h1></header><p style="padding:20px">${esc(s.me.about)}</p>${photos.map(p=>`<img src="${p}" alt="Сурет" style="max-width:90%;margin:8px;border-radius:16px">`).join("")}</body></html>`;
+  pv.srcdoc=page;
+  if(dl){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([page],{type:"text/html"}));a.download="my-site.html";a.click()}
+};
+start();
+</script>
+<style>
+#gate{position:fixed;inset:0;z-index:99;background:#f0f4f9;display:grid;place-items:center;padding:16px;overflow:auto}
+.box{background:#fff;border-radius:28px;padding:36px;width:100%;max-width:840px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.box h2{font-size:34px;margin:12px 0;font-weight:500}
+.box .f{padding:15px;border:1px solid #747775;border-radius:6px}
+@media(max-width:650px){.box{grid-template-columns:1fr;padding:24px}}
+</style>
+<div id="gate" role="dialog" aria-modal="true"><div class="box">
+<div><div style="font-size:44px">🚀</div><h2>WEB KZ-ге кіру</h2><p>Оқу аккаунтыңды пайдалан</p></div>
+<form id="af">
+<input id="lg" class="f" placeholder="Логин (3–20: a-z, 0-9, _)" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required>
+<input id="pw" class="f" type="password" placeholder="Құпиясөз (кемінде 8 таңба)" autocomplete="current-password" minlength="8" maxlength="72" required>
+<label><input type="checkbox" id="eye"> Құпиясөзді көрсету</label>
+<p id="msg" role="status"></p>
+<div style="display:flex;justify-content:space-between;align-items:center">
+<a href="#" id="reg">Аккаунт ашу</a><button class="btn" id="go">Кіру</button>
+</div></form></div></div>
+<div id="sync" role="status" style="position:fixed;right:10px;bottom:10px;background:#17233f;color:#fff;border-radius:10px;padding:4px 10px;font-size:13px" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ОСЫ ЕКІ ЖОЛҒА ӨЗ МӘЛІМЕТІҢДІ ҚОЙ (anon / publishable кілт. secret, service_role ЕМЕС!)
+const SB_URL="https://wheqvexfkuwgvosmzxqz.supabase.co";
+const SB_KEY="sb_publishable_-jFv52isblxWBUz_lcWr2g_GDsVVhas";
+// Supabase ішкі идентификаторы үшін техникалық домен. Пайдаланушы оны көрмейді.
+// Алғашқы тіркелуден КЕЙІН өзгертпе.
+const DOMAIN="users.webkz.invalid";
+
+const $=id=>document.getElementById(id), main=document.querySelector("main");
+const sb=SB_URL&&SB_KEY&&window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+let uid=null,timer,isNew=false,busy=false,saved={les:{},me:""},chain=Promise.resolve(true);
+main.inert=true;
+
+const status=t=>{$("sync").hidden=!t;$("sync").textContent=t};
+const lesson=i=>({lesson:i,completed:s.done.includes(i),answer:s.notes[i]||""});
+const changed=()=>[0,1,2,3,4,5,6].map(lesson).filter(r=>JSON.stringify(r)!==(saved.les[r.lesson]||JSON.stringify({lesson:r.lesson,completed:false,answer:""})));
+const dirty=()=>!!uid&&(changed().length>0||JSON.stringify(s.me)!==saved.me);
+
+async function push(){
+  if(!uid)return true;
+  const rows=changed(),me=JSON.stringify(s.me);
+  if(!rows.length&&me===saved.me)return true;
+  status("Сақталып жатыр...");
+  try{
+    if(rows.length){
+      const {error}=await sb.from("lesson_progress").upsert(rows.map(r=>({user_id:uid,...r})));
+      if(error)throw error;
+      rows.forEach(r=>saved.les[r.lesson]=JSON.stringify(r));
+    }
+    if(me!==saved.me){
+      const p=JSON.parse(me);
+      const {error}=await sb.from("profiles").update({full_name:p.name||"",project:{title:p.title||"",about:p.about||"",color:p.color||"",link:p.link||""}}).eq("id",uid);
+      if(error)throw error;
+      saved.me=me;
+    }
+    status("Бұлтқа сақталды ✅");setTimeout(()=>{if(!dirty())status("")},1500);
+    return true;
+  }catch(e){
+    status("Сақталмады. Интернетті тексер, қайта жібереміз.");
+    clearTimeout(timer);timer=setTimeout(flush,5000);
+    return false;
+  }
+}
+// сұраулар кезекпен жіберіледі, ескісі жаңасын баспайды
+function flush(){clearTimeout(timer);return chain=chain.then(push)}
+cloudSync=()=>{if(uid){clearTimeout(timer);timer=setTimeout(flush,600)}};
+
+async function load(id){
+  const [p,l]=await Promise.all([
+    sb.from("profiles").select("username,full_name,project").eq("id",id).single(),
+    sb.from("lesson_progress").select("lesson,completed,answer").eq("user_id",id)]);
+  if(p.error||l.error)throw p.error||l.error;
+  s.done=[];s.notes={};saved={les:{},me:""};
+  l.data.forEach(r=>{if(r.completed)s.done.push(r.lesson);if(r.answer)s.notes[r.lesson]=r.answer;saved.les[r.lesson]=JSON.stringify(lesson(r.lesson))});
+  s.login=p.data.username;s.me={...p.data.project,name:p.data.full_name};
+  saved.me=JSON.stringify(s.me);save();
+}
+async function enter(user){
+  try{await load(user.id)}catch(e){$("msg").textContent="Деректер жүктелмеді. Интернет пен SQL баптауын тексер.";return}
+  uid=user.id;$("pw").value="";
+  $("gate").style.display="none";main.inert=false;start();
+}
+const errText=e=>/already registered|already been registered/i.test(e.message)?"Бұл логин бос емес.":/invalid login/i.test(e.message)?"Логин немесе құпиясөз қате.":/rate limit|too many/i.test(e.message)?"Тым көп әрекет. Біраз күте тұр.":"Қате: "+e.message;
+
+$("eye").onchange=e=>$("pw").type=e.target.checked?"text":"password";
+$("reg").onclick=e=>{e.preventDefault();isNew=!isNew;$("go").textContent=isNew?"Тіркелу":"Кіру";$("reg").textContent=isNew?"Аккаунтым бар":"Аккаунт ашу";$("pw").autocomplete=isNew?"new-password":"current-password";$("msg").textContent=isNew?"Құпиясөзді сақтап қой: оны қалпына келтіру жоқ.":""};
+
+if(!sb){
+  $("go").disabled=true;
+  $("msg").textContent="Аккаунт жүйесі қосылмаған: SB_URL мен SB_KEY толтырылмаған немесе Supabase кітапханасы жүктелмеді.";
+  $("af").onsubmit=e=>e.preventDefault();
+}else{
+  $("af").onsubmit=async e=>{
+    e.preventDefault();
+    if(busy)return;
+    const login=$("lg").value.trim().toLowerCase(),password=$("pw").value;
+    if(!/^[a-z0-9_]{3,20}$/.test(login)){$("msg").textContent="Логин: 3–20 латын әрпі, сан немесе _";return}
+    busy=true;$("go").disabled=true;$("msg").textContent="Күте тұр...";
+    try{
+      const c={email:login+"@"+DOMAIN,password};
+      const {data,error}=isNew?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);
+      if(error)$("msg").textContent=errText(error);
+      else if(!data.session)$("msg").textContent="Supabase-те «Confirm email» баптауын өшіру керек.";
+      else await enter(data.user);
+    }catch(x){$("msg").textContent="Байланыс жоқ. Интернетті тексер."}
+    busy=false;$("go").disabled=false;
+  };
+  sb.auth.getSession().then(({data})=>{if(data.session)enter(data.session.user)});
+  // басқа қойындыда шықса немесе аккаунт ауысса, бет тазарады
+  sb.auth.onAuthStateChange((ev,ses)=>{if(uid&&(ev==="SIGNED_OUT"||(ses&&ses.user.id!==uid))){uid=null;location.reload()}});
+  document.addEventListener("visibilitychange",async()=>{
+    if(!uid)return;
+    if(document.hidden){flush();return}
+    // басқа құрылғыдағы өзгерістерді алу (сабақ ашық тұрса, тиіспейміз)
+    await chain;
+    if(!dirty()&&!document.querySelector("input[type=radio],#pl"))try{await load(uid);start()}catch(e){}
+  });
+  addEventListener("online",flush);
+  addEventListener("beforeunload",e=>{if(dirty()){flush();e.preventDefault();e.returnValue=""}});
+  document.querySelector("nav").insertAdjacentHTML("beforeend",'<button class="btn" id="out">🚪 Шығу</button>');
+  $("out").onclick=async()=>{
+    if(!(await flush())&&!confirm("Соңғы өзгерістер сақталмады. Бәрібір шығасың ба?"))return;
+    uid=null;
+    await sb.auth.signOut({scope:"local"});
+    location.reload();
+  };
+}
+</script>
+</body>
+</html>
